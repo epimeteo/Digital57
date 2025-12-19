@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+
+<html>
+    <head>
+        <title>Agente Contenidos Piezas Pauta</title>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <script src="https://cdn.jsdelivr.net/npm/html-docx-js/dist/html-docx.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+        <script type="text/javascript">
+            const plataforma = {
+                Meta: ["Carrusel", "Estática"],
+                Google: ["Search RSA", "Display Responsivo"],
+                Instagram: [],
+                LinkedIn: ["Carrusel"],
+                TikTok: []
+            };
+
+            function seleccionformatos() {
+                const red = document.getElementById("Red");
+                const formato = document.getElementById("Formato");
+                const red_seleccionada = red.value;
+                formato.innerHTML = "<option selected disabled>Seleccione un Formato</option>";
+                const opciones = plataforma[red_seleccionada];
+                opciones.forEach(function(opcion){
+                    const nuevo_option = document.createElement("option");
+                    nuevo_option.value = opcion.toLowerCase();
+                    nuevo_option.text = opcion;
+                    formato.add(nuevo_option);
+                });
+            }
+            function Enviardatos(event) {
+                event.preventDefault();
+
+                const funcion_instruccion = document.getElementById("Introduce_la_funcion_instruccion").value;
+                const contexto_pieza = document.getElementById("Contexto_de_la_Pieza").value;
+                const cliente = document.getElementById("Cliente").value;
+                const red = document.getElementById("Red").value;
+                const formato = document.getElementById("Formato").value;
+                const tipo_campana = document.getElementById("Tipo_de_Campaña").value;
+                const cantidad_piezas = document.getElementById("Cantidad_de_Piezas").value;
+                const myHeaders = new Headers();
+                myHeaders.append("Content-Type", "application/json");
+
+                const raw = JSON.stringify({
+                    "Introduce la funcion/instruccion": funcion_instruccion,
+                    "Contexto de la Pieza": contexto_pieza,
+                    "Cliente": cliente,
+                    "Red": red,
+                    "Formato": formato,
+                    "Tipo de Campaña": tipo_campana,
+                    "Cantidad de Piezas": cantidad_piezas
+                });
+
+                const requestOptions = {
+                    method: "POST",
+                    headers: myHeaders,
+                    body: raw,
+                    redirect: "follow"
+                };
+
+
+                //fetch("https://code57.app.n8n.cloud/webhook-test/9a152dee-061b-4514-8aa1-30cb34f0cc40", requestOptions)
+                fetch("https://code57.app.n8n.cloud/webhook/9a152dee-061b-4514-8aa1-30cb34f0cc40", requestOptions)
+                        .then(response => {
+                            // 1. Convertimos la respuesta cruda a objeto JSON
+                            if (response.ok) {
+                                return response.json();
+                            } else {
+                                throw new Error("Error en el servidor");
+                            }
+                        })
+                        .then(data => {
+                            console.log("Datos recibidos:", data);
+
+                            // 2. Seleccionamos el div del resultado
+                            const divResultado = document.getElementById("resultado_n8n");
+
+                            // 3. Escribimos el contenido dentro del HTML
+                            divResultado.style.display = "block"; // Lo hacemos visible
+                            divResultado.style.backgroundColor = "#e8f5e9"; // Un color verde suave
+                            divResultado.innerHTML = `
+                    <h3>✅ Respuesta del Agente:</h3>
+                    <p><strong>Mensaje:</strong> ${data[0].output}</p>
+                `;
+
+                            alert("¡Respuesta recibida y mostrada en pantalla!");
+                        })
+                        .catch(error => {
+                            console.error('Error:', error);
+                            alert("Algo falló al recibir la respuesta.");
+                        });
+            }
+                        function descargarWord() {
+                // 1. Obtener el contenido HTML del div
+                var contenido = document.getElementById("resultado_n8n").innerHTML;
+
+                // 2. Definir una estructura HTML completa con estilos para Word
+                // Word necesita estilos CSS inline o en el header para saber cómo pintar los h1, h2, etc.
+                var htmlCompleto = `
+        <!DOCTYPE html>
+        <html>
+        <head>
+            <meta charset="UTF-8">
+            <style>
+                body { font-family: 'Calibri', 'Arial', sans-serif; font-size: 11pt; line-height: 1.5; }
+                
+                /* Mapeo de Títulos */
+                h1 { font-size: 24pt; color: #2E74B5; font-weight: bold; margin-bottom: 10px; }
+                h2 { font-size: 18pt; color: #2E74B5; font-weight: bold; margin-top: 20px; margin-bottom: 10px; }
+                h3 { font-size: 14pt; color: #1F4D78; font-weight: bold; margin-top: 15px; margin-bottom: 8px; }
+                
+                /* Párrafos y Listas */
+                p { margin-bottom: 10px; text-align: justify; }
+                ul { margin-bottom: 15px; }
+                li { margin-bottom: 5px; }
+                
+                /* Estilo para los botones/CTA que vienen en <p>[CTA]...</p> */
+                p strong { color: #d9534f; } /* Si hay negritas dentro de párrafos */
+                
+                /* Opcional: Estilo simple para el botón CTA si decides renderizarlo */
+                button { background-color: #4CAF50; color: white; padding: 10px; border: none; }
+            </style>
+        </head>
+        <body>
+            ${contenido}
+        </body>
+        </html>
+    `;
+
+                // 3. Convertir el HTML a un Blob (objeto binario) formato Word
+                // La librería html-docx interpreta el string y crea el archivo .docx
+                var convertido = htmlDocx.asBlob(htmlCompleto);
+
+                // 4. Guardar el archivo usando FileSaver
+                saveAs(convertido, 'Resultado_Agente.docx');
+            }
+        </script>
+    </head>
+    <body>
+        <h1>Petición Agente Contenidos Piezas Pauta</h1>
+        <p>Este formulario se usa para obtener las solicitudes que se piden al correspondiente agente y asi realizar el proceso para su respuesta</p>
+
+        <form onsubmit="Enviardatos(event)">
+            <label for="Introduce_la_funcion_instruccion">Introduce la funcion/instruccion: </label><br>
+            <input type="text" id="Introduce_la_funcion_instruccion" name="Introduce la funcion/instruccion" placeholder="Introduce la funcion/instruccion"><br><br>
+            <label for="Contexto_de_la_Pieza">Contexto de la Pieza: </label><br>
+            <input type="text" id="Contexto_de_la_Pieza" name="Contexto de la Pieza" placeholder="Contexto de la Pieza"><br><br>
+            <label for="Cliente">Cliente:</label><br>
+            <select id="Cliente" name="Cliente">
+                <option selected disabled>Seleccione un cliente</option>
+                <option value="Clinica del Occidente">Clinica del Occidente</option>
+            </select><br><br>
+            <label for="Red">Red:</label><br>
+            <select id="Red" name="Red" onchange="seleccionformatos()">
+                <option selected disabled>Seleccione una Red</option>
+                <option value="Google">Google</option>
+                <option value="Meta">Meta</option>
+                <option value="Instagram">Instagram</option>
+                <option value="LinkedIn">LinkedIn</option>
+                <option value="TikTok">TikTok</option>
+            </select><br><br>
+            <label for="Formato">Formato:</label><br>
+            <select id="Formato" name="Formato">
+                <option selected disabled>Seleccione un Formato</option>
+            </select><br><br>
+            <label for="Tipo_de_Campaña">Tipo de Campaña:</label><br>
+            <select id="Tipo_de_Campaña" name="Tipo de Campaña">
+                <option selected disabled>Seleccione un Tipo de Campaña</option>
+                <option value="Awareness">Awareness</option>
+                <option value="Consideración">Consideración</option>
+                <option value="Conversión">Conversión</option>
+                <option value="Remarketing">Remarketing</option>
+            </select><br><br>
+            <label for="Cantidad_de_Piezas">Cantidad de Piezas: </label><br>
+            <input type="number" min="0" id="Cantidad_de_Piezas" name="Cantidad de Piezas" placeholder="Cantidad de Piezas"><br><br>
+            <input type="submit" value="Submit">
+        </form>
+        <div id="resultado_n8n" style="margin-top: 20px; padding: 10px; border: 1px solid #ccc; display: none;">
+        </div>
+        <button onclick="descargarWord()">Descargar en Word</button>
+    </body>
+</html>

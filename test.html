@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agente Contenidos Blog</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #071863 0%, #051243 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #e5e7eb;
+            transition: all 0.3s ease;
+        }
+
+        body.light-theme {
+            background: linear-gradient(135deg, #071863 0%, #051243 100%);
+            color: #1f2937;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .theme-toggle {
+            position: absolute;
+            top: 0;
+            right: 0;
+            background: rgba(1, 244, 223, 0.1);
+            border: 2px solid #01f4df;
+            border-radius: 50px;
+            padding: 8px 16px;
+            cursor: pointer;
+            font-size: 20px;
+            transition: all 0.3s ease;
+            z-index: 10;
+        }
+
+        .theme-toggle:hover {
+            background: rgba(1, 244, 223, 0.2);
+            transform: scale(1.05);
+        }
+
+        body.light-theme .theme-toggle {
+            background: rgba(0, 253, 44, 0.1);
+            border-color: #00fd2c;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 20px;
+            padding-top: 60px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 600;
+            color: #ffffff;
+            margin-bottom: 12px;
+            text-shadow: 0 0 20px rgba(255, 255, 255, 0.2);
+        }
+
+        body.light-theme .header h1 {
+            color: #ffffff;
+            text-shadow: 0 0 20px rgba(255, 255, 255, 0.2);
+        }
+
+        .header p {
+            font-size: 14px;
+            color: #9ca3af;
+            line-height: 1.6;
+        }
+
+        body.light-theme .header p {
+            color: #e5e7eb;
+        }
+
+        .chat-container {
+            background: rgba(15, 30, 100, 0.4);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            border: 1px solid rgba(1, 244, 223, 0.2);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        body.light-theme .chat-container {
+            background: rgba(255, 255, 255, 0.95);
+            border: 1px solid rgba(7, 24, 99, 0.1);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .form-panel {
+            padding: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            color: #01f4df;
+            margin-bottom: 8px;
+            letter-spacing: 0.3px;
+        }
+
+        body.light-theme label {
+            color: #071863;
+        }
+
+        textarea,
+        select {
+            width: 100%;
+            padding: 14px 16px;
+            background: rgba(7, 24, 99, 0.6);
+            border: 1px solid rgba(1, 244, 223, 0.3);
+            border-radius: 10px;
+            color: #e5e7eb;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            outline: none;
+            font-family: inherit;
+            resize: vertical;
+        }
+
+        textarea {
+            min-height: 100px;
+        }
+
+        body.light-theme textarea,
+        body.light-theme select {
+            background: #ffffff;
+            border: 1px solid #d1d5db;
+            color: #1f2937;
+        }
+
+        textarea:focus,
+        select:focus {
+            border-color: #00fd2c;
+            box-shadow: 0 0 0 3px rgba(0, 253, 44, 0.1);
+            background: rgba(7, 24, 99, 0.8);
+        }
+
+        body.light-theme textarea:focus,
+        body.light-theme select:focus {
+            border-color: #00fd2c;
+            box-shadow: 0 0 0 3px rgba(0, 253, 44, 0.1);
+            background: #ffffff;
+        }
+
+        textarea::placeholder {
+            color: #6b7280;
+        }
+
+        body.light-theme textarea::placeholder {
+            color: #9ca3af;
+        }
+
+        select {
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%2301f4df' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 16px center;
+            padding-right: 40px;
+        }
+
+        body.light-theme select {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23071863' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+        }
+
+        select option {
+            background: #071863;
+            color: #e5e7eb;
+        }
+
+        body.light-theme select option {
+            background: #ffffff;
+            color: #1f2937;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #00fd2c 0%, #00d624 100%);
+            border: none;
+            border-radius: 10px;
+            color: #071863;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 16px rgba(0, 253, 44, 0.3);
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 24px rgba(0, 253, 44, 0.4);
+        }
+
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+
+        .response-container {
+            margin-top: 30px;
+            padding: 0 30px 30px 30px;
+            display: none;
+        }
+
+        .response-container.show {
+            display: block;
+        }
+
+        .assistant-message {
+            background: rgba(1, 244, 223, 0.1);
+            border-left: 4px solid #01f4df;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 16px;
+        }
+
+        body.light-theme .assistant-message {
+            background: rgba(7, 24, 99, 0.05);
+            border-left: 4px solid #071863;
+        }
+
+        .assistant-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: #01f4df;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        body.light-theme .assistant-label {
+            color: #071863;
+        }
+
+        .assistant-label::before {
+            content: "✨";
+            font-size: 14px;
+        }
+
+        .assistant-content {
+            color: #e5e7eb;
+            line-height: 1.7;
+            font-size: 15px;
+            white-space: pre-wrap;
+        }
+
+        body.light-theme .assistant-content {
+            color: #1f2937;
+        }
+
+        .download-btn {
+            width: 100%;
+            padding: 14px;
+            background: rgba(1, 244, 223, 0.1);
+            border: 2px solid #01f4df;
+            border-radius: 10px;
+            color: #01f4df;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .download-btn:hover {
+            background: rgba(1, 244, 223, 0.2);
+            transform: translateY(-2px);
+        }
+
+        body.light-theme .download-btn {
+            background: rgba(7, 24, 99, 0.05);
+            border-color: #071863;
+            color: #071863;
+        }
+
+        body.light-theme .download-btn:hover {
+            background: rgba(7, 24, 99, 0.1);
+        }
+
+        .download-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 640px) {
+            body {
+                padding: 12px;
+            }
+
+            .theme-toggle {
+                top: -10px;
+                right: 0;
+                padding: 6px 12px;
+                font-size: 18px;
+            }
+
+            .header {
+                padding-top: 50px;
+            }
+
+            .header h1 {
+                font-size: 22px;
+            }
+
+            .header p {
+                font-size: 13px;
+            }
+
+            .form-panel {
+                padding: 20px;
+            }
+
+            .response-container {
+                padding: 0 20px 20px 20px;
+            }
+
+            textarea,
+            select {
+                padding: 12px 14px;
+                font-size: 14px;
+            }
+
+            textarea {
+                min-height: 80px;
+            }
+
+            .submit-btn {
+                padding: 14px;
+                font-size: 15px;
+            }
+
+            .assistant-message {
+                padding: 16px;
+            }
+
+            .form-group {
+                margin-bottom: 20px;
+            }
+        }
+
+        /* Loading state */
+        .submit-btn.loading {
+            background: linear-gradient(135deg, #6b7280 0%, #4b5563 100%);
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+
+        .submit-btn.loading::after {
+            content: "...";
+            animation: dots 1.5s infinite;
+        }
+
+        @keyframes dots {
+            0%, 20% { content: "."; }
+            40% { content: ".."; }
+            60%, 100% { content: "..."; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <button class="theme-toggle" onclick="toggleTheme()" id="themeToggle">🌙</button>
+        
+        <div class="header">
+            <h1>Agente Contenidos Blog</h1>
+            <p>Este formulario se usa para obtener las solicitudes que se piden al correspondiente agente y así realizar el proceso para su respuesta</p>
+        </div>
+
+        <div class="chat-container">
+            <div class="form-panel">
+                <form id="mainForm" onsubmit="Enviardatos(event)">
+                    <div class="form-group">
+                        <label for="Introduce_la_funcion_instruccion">Introduce la función/instrucción</label>
+                        <textarea id="Introduce_la_funcion_instruccion" name="Introduce la funcion/instruccion" placeholder="Ej: Generar artículo sobre..." rows="3" required></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="Introduce_el_tema_del_blog">Introduce el tema del blog</label>
+                        <textarea id="Introduce_el_tema_del_blog" name="Introduce el tema del blog" placeholder="Ej: Tecnología médica..." rows="3" required></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="Contexto_Adicional">Contexto adicional</label>
+                        <textarea id="Contexto_Adicional" name="Contexto Adicional" placeholder="Información adicional relevante..." rows="6"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="Cliente">Cliente</label>
+                        <select id="Cliente" name="Cliente" required>
+                            <option value="" selected disabled>Seleccione un cliente</option>
+                            <option value="Clinica del Occidente">Clínica del Occidente</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="submit-btn" id="submitBtn">Enviar solicitud</button>
+                </form>
+            </div>
+
+            <div class="response-container" id="responseContainer">
+                <div class="assistant-message">
+                    <div class="assistant-label">Respuesta del Agente</div>
+                    <div class="assistant-content" id="resultado_n8n"></div>
+                </div>
+                <button onclick="descargarWord()" class="download-btn">📥 Descargar en Word</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Theme toggle functionality
+        function toggleTheme() {
+            const body = document.body;
+            const themeToggle = document.getElementById('themeToggle');
+            
+            body.classList.toggle('light-theme');
+            
+            if (body.classList.contains('light-theme')) {
+                themeToggle.textContent = '☀️';
+                localStorage.setItem('theme', 'light');
+            } else {
+                themeToggle.textContent = '🌙';
+                localStorage.setItem('theme', 'dark');
+            }
+        }
+
+        // Load saved theme on page load
+        window.addEventListener('DOMContentLoaded', () => {
+            const savedTheme = localStorage.getItem('theme');
+            const themeToggle = document.getElementById('themeToggle');
+            
+            if (savedTheme === 'light') {
+                document.body.classList.add('light-theme');
+                themeToggle.textContent = '☀️';
+            }
+        });
+
+        function Enviardatos(event) {
+            event.preventDefault();
+            
+            const submitBtn = document.getElementById('submitBtn');
+            const responseContainer = document.getElementById('responseContainer');
+            const resultadoDiv = document.getElementById('resultado_n8n');
+            
+            // Simular loading state
+            submitBtn.classList.add('loading');
+            submitBtn.textContent = 'Procesando';
+            responseContainer.classList.remove('show');
+            
+            // Aquí va tu lógica de envío real
+            // Por ahora simulo una respuesta después de 2 segundos
+            setTimeout(() => {
+                resultadoDiv.textContent = 'Esta es una respuesta simulada del agente de IA. Aquí aparecerá el contenido generado basado en tu solicitud.\n\nEste texto puede ser tan largo como sea necesario y mantendrá el formato apropiado.';
+                responseContainer.classList.add('show');
+                submitBtn.classList.remove('loading');
+                submitBtn.textContent = 'Enviar solicitud';
+            }, 2000);
+        }
+
+        function descargarWord() {
+            // Aquí va tu lógica de descarga
+            alert('Iniciando descarga del documento Word...');
+        }
+    </script>
+</body>
+</html>

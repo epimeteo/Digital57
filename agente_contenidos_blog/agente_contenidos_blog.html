@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+    <title>Agente Contenidos Blogs</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.jsdelivr.net/npm/html-docx-js/dist/html-docx.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+    <script src="agentic-framework/funciones_globales/enviarDatos.js"></script>
+    <script src="agentic-framework/funciones_globales/descargarWord.js"></script>
+    <script src="agentic-framework/funciones_globales/configuracionTema.js"></script>
+    <link rel="stylesheet" type="text/css" href="agentic-framework/estilos_globales/estilos_globales.css">
+    <style>
+        .download-btn {
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+
+        .download-btn:hover {
+            background-color: #45a049;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <button class="theme-toggle" onclick="toggleTheme()" id="themeToggle">🌙</button>
+
+        <div class="header">
+            <h1>Agente Contenidos Blog</h1>
+            <p>Este formulario se usa para obtener las solicitudes que se piden al correspondiente agente y así realizar
+                el proceso para su respuesta</p>
+        </div>
+
+        <div class="chat-container">
+            <div class="form-panel">
+                <form id="mainForm" onsubmit="Enviardatos(event)">
+                    <div class="form-group">
+                        <label for="Introduce_la_funcion_instruccion">Introduce la función/instrucción</label>
+                        <textarea id="Introduce_la_funcion_instruccion" name="Introduce la funcion/instruccion"
+                            placeholder="Ej: Generar artículo sobre..." rows="3" required></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="Introduce_el_tema_del_blog">Introduce el tema del blog</label>
+                        <textarea id="Introduce_el_tema_del_blog" name="Introduce el tema del blog"
+                            placeholder="Ej: Tecnología médica..." rows="3" required></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="Contexto_Adicional">Contexto adicional</label>
+                        <textarea id="Contexto_Adicional" name="Contexto Adicional"
+                            placeholder="Información adicional relevante..." rows="6"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="Cliente">Cliente</label>
+                        <select id="Cliente" name="Cliente" required>
+                            <option value="" selected disabled>Seleccione un cliente</option>
+                            <option value="Clinica del Occidente">Clínica del Occidente</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="submit-btn" id="submitBtn">Enviar solicitud</button>
+                </form>
+            </div>
+
+            <div class="response-container" id="responseContainer">
+                <div class="assistant-message">
+                    <div class="assistant-label">Respuesta del Agente</div>
+                    <div class="assistant-content" id="resultado_n8n"></div>
+                </div>
+                <button onclick="descargarWord()" class="download-btn">📥 Descargar en Word</button>
+            </div>
+        </div>
+    </div>
+
+</body>
+
+</html>
